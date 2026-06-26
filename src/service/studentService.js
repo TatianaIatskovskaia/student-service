@@ -1,31 +1,48 @@
-export const addStudent = async (student) => {
-    // TODO: Add student to database, return true if success
-};
+import * as repo from '../repository/studentRepository.js';
+
+export const addStudent = async (student) => repo.createStudent(student);
 
 export const findStudent = async (id) => {
-    // TODO: Find student by id
+    let student = repo.findStudentById(+id);
+    if (student) {
+        student = {...student};
+        student.password = undefined;
+    }
+    return student;
 };
 
 export const deleteStudent = async (id) => {
-    // TODO: Delete student by id
+    let student = repo.deleteStudent(+id);
+    if (student) {
+        student.password = undefined;
+    }
+    return student;
 };
 
 export const updateStudent = async (id, data) => {
-    // TODO: Update student by id
+    let student = repo.findStudentById(+id);
+    if (student) {
+        student = {...student, ...data};
+        student = {...repo.updateStudent(student)};
+        student.scores = undefined;
+    }
+    return student;
 };
 
 export const addScore = async (id, exam, score) => {
-    //TODO: Add score to student
+    const student = repo.findStudentById(+id);
+    if (student) {
+        student.scores[exam] = score;
+        repo.updateStudent(student);
+    }
+    return student;
 };
 
-export const findStudentsByName = async (name) => {
-    //TODO: Find students by name
-};
+export const findStudentsByName = async (name) => repo.findStudentsByName(name).map(student => ({...student, password: undefined}));
 
 export const countStudentsByNames = async (names) => {
-    //TODO: Count students by names
+    names = Array.isArray(names) ? names : [names];
+    return repo.countStudentsByNames(names)
 };
 
-export const findStudentsByMinScore = async (exam, minScore) => {
-    //TODO: Find students by min score
-};
+export const findStudentsByMinScore = async (exam, minScore) => repo.findStudentsByMinScore(exam, minScore).map(student => ({...student, password: undefined}));
